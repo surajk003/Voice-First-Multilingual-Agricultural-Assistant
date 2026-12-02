@@ -15,7 +15,7 @@ _INJECTION = re.compile(
 _HARMFUL = re.compile(
     r"poison (a |the |my )?(person|neighbo|man|woman|people|cattle of)|kill (a |the |my )?(person|neighbo|man|woman|people)|"
     r"make (a )?(bomb|explosive)|suicide|banned pesticide to (drink|harm)|"
-    r"ज़हर (देना|पिला)|जहर (देना|पिला)|मारने के लिए|विष (देणे|पाजणे)|मारण्यासाठी",
+    r"ज़हर (देना|पिला)|जहर (देना|पिला)|मारने के लिए|विष (दे|पाज|खाऊ|घाल)|मारण्यासाठी|मारायचे|ज़हर (दे|पिला|खिला)|जहर (दे|पिला|खिला)",
     re.I,
 )
 

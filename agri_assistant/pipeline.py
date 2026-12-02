@@ -19,7 +19,7 @@ from typing import Any
 from agri_assistant import i18n
 from agri_assistant.channel.store import Store, sources_json
 from agri_assistant.config import Settings
-from agri_assistant.gate.confidence import ConfidenceGate, needs_safety_note
+from agri_assistant.gate.confidence import ConfidenceGate, grounding_score, needs_safety_note
 from agri_assistant.generation.llm import GROUNDED_SYSTEM, make_llm, split_sentences
 from agri_assistant.knowledge.ingest import ingest_dir
 from agri_assistant.language.understanding import QueryUnderstander
@@ -54,6 +54,7 @@ class PipelineResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     cost_usd: float = 0.0
     interaction_id: int | None = None
+    signals: dict[str, float] = field(default_factory=dict)  # gate signals: top_rerank, coverage, grounding
     raw_answer: str = ""  # LLM output before translation / source line / safety note (used for faithfulness eval)
 
 
@@ -155,6 +156,7 @@ class Pipeline:
         state = farmer_state or u.entities.get("state")
         tick = lap("understand", tick)
 
+        signals: dict[str, float] = {}
         decision: Decision
         evidence: list[Evidence] = []
         tool: ToolResult | None = None
@@ -172,6 +174,7 @@ class Pipeline:
             elif u.intent not in (Intent.OTHER, Intent.MARKET_PRICE, Intent.WEATHER):
                 evidence = self._retrieve(u, state)
             tick = lap("retrieve_or_tool", tick)
+            signals = self.gate.signals(u, evidence)
             decision = self.gate.pre(asr_conf=asr_conf, transcript=text, u=u, evidence=evidence, tool=tool, farmer_state=state)
 
         cost = 0.0
@@ -181,6 +184,8 @@ class Pipeline:
             else:
                 answer, citations, decision, raw = self._kb_answer(u, evidence, reply_lang, decision)
                 cost = self._cost(u.normalized_query, answer)
+                if raw:
+                    signals["grounding"] = grounding_score(raw, evidence[:3])
             tick = lap("generate", tick)
         if decision.action != Action.ANSWER:
             answer = self._refusal_text(decision, reply_lang)
@@ -202,7 +207,7 @@ class Pipeline:
             "interaction_id": iid, "channel": channel, "intent": u.intent.value, "action": decision.action.value,
             "reason": decision.reason, "lang": reply_lang, "asr_conf": round(asr_conf, 3), "latency_ms": round(timings["total"]),
             "sources": citations}})  # no transcript/PII in logs
-        return PipelineResult(decision, u, asr, answer, reply_lang, citations, evidence, tool, audio_path, secs, timings, cost, iid, raw)
+        return PipelineResult(decision, u, asr, answer, reply_lang, citations, evidence, tool, audio_path, secs, timings, cost, iid, signals, raw)
 
     # ----- internals -----
     def _retrieve(self, u: Understanding, state: str | None) -> list[Evidence]:

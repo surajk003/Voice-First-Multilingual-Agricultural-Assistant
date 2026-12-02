@@ -67,12 +67,16 @@ class CrossEncoderReranker:  # pragma: no cover - requires model download
     name = "bge-reranker-v2-m3"
 
     def __init__(self) -> None:
+        import torch
         from sentence_transformers import CrossEncoder
 
-        self._m: Any = CrossEncoder("BAAI/bge-reranker-v2-m3")
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        self._m: Any = CrossEncoder("BAAI/bge-reranker-v2-m3", device=dev, max_length=512)
+        if dev == "cuda":
+            self._m.model.half()
 
     def score(self, query: str, passages: list[str]) -> list[float]:
-        raw = self._m.predict([(query, p) for p in passages])
+        raw = self._m.predict([(query, p) for p in passages], batch_size=16, show_progress_bar=False)
         return [1 / (1 + math.exp(-float(x))) for x in raw]
 
 
@@ -112,7 +116,8 @@ class HybridRetriever:
         return ok
 
     def retrieve(self, query: str, k: int = 5, *, state: str | None = None, crop: str | None = None,
-                 language: str | None = None, expand: bool = True, hyde: bool = False) -> list[Evidence]:
+                 language: str | None = None, expand: bool = True, hyde: bool = False,
+                 method: str = "hybrid", rerank: bool = True) -> list[Evidence]:
         q = expand_query(query, self.glossary) if expand else query
         dense_q = q
         if hyde and self.llm is not None:  # pragma: no cover - needs real LLM
@@ -122,14 +127,21 @@ class HybridRetriever:
         if not pool:
             return []
         qvec = self.embedder.embed([dense_q], is_query=True)[0]
-        dense = self.store.search(qvec, 20, flt)
-        key = (state, crop, language, len(pool), tuple(sorted(c.id for c in pool)))
-        bm = self._bm25_cache.setdefault(key, BM25(pool))
-        sparse = bm.search(q, 20)
+        dense = self.store.search(qvec, 20, flt) if method in ("hybrid", "dense") else []
+        sparse: list[tuple[Chunk, float]] = []
+        if method in ("hybrid", "bm25"):
+            key = (state, crop, language, len(pool), hash(tuple(c.id for c in pool)))
+            bm = self._bm25_cache.setdefault(key, BM25(pool))
+            sparse = bm.search(q, 20)
         fused = rrf([[c.id for c, _ in dense], [c.id for c, _ in sparse]])
+        if not fused:
+            return []
         by_id = {c.id: c for c, _ in dense + sparse}
         cands = sorted(fused, key=lambda i: -fused[i])[: max(k * 2, 10)]
         # Rerank against the ORIGINAL query (expansion only helps recall).
+        if not rerank:  # ablation: fused order; still score for the gate (pipeline always reranks)
+            scores = self.reranker.score(query, [by_id[i].text for i in cands[:k]])
+            return [Evidence(by_id[i], fused[i], s) for i, s in zip(cands[:k], scores, strict=True)]
         scores = self.reranker.score(query, [by_id[i].text for i in cands])
         ev = [Evidence(by_id[i], fused[i], s) for i, s in zip(cands, scores, strict=True)]
         ev.sort(key=lambda e: -e.rerank_score)

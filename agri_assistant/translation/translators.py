@@ -14,6 +14,12 @@ PHRASEBOOK = Path(__file__).resolve().parents[2] / "data" / "phrasebook.json"
 NLLB_CODES = {"hi": "hin_Deva", "mr": "mar_Deva", "en": "eng_Latn"}
 
 
+def _sentences(text: str) -> list[str]:
+    import re
+
+    return [x.strip() for x in re.split(r"(?<=[.!?।])\s+", text) if x.strip()] or [text]
+
+
 class MockTranslator:
     """Offline stand-in: exact phrasebook lookup only. Unknown sentences pass through unchanged."""
 
@@ -40,14 +46,24 @@ class NLLBTranslator:  # pragma: no cover - requires model download
     def __init__(self) -> None:
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
+        import torch
+
+        self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         self._tok: Any = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M")
-        self._m: Any = AutoModelForSeq2SeqLM.from_pretrained("facebook/nllb-200-distilled-600M")
+        self._m: Any = AutoModelForSeq2SeqLM.from_pretrained("facebook/nllb-200-distilled-600M").to(self.dev).eval()
+        if self.dev == "cuda":
+            self._m.half()
 
     def translate(self, text: str, src: str, tgt: str) -> str:
+        import torch
+
         self._tok.src_lang = NLLB_CODES[src]
-        inputs = self._tok(text, return_tensors="pt")
-        out = self._m.generate(**inputs, forced_bos_token_id=self._tok.convert_tokens_to_ids(NLLB_CODES[tgt]), max_new_tokens=200)
-        return str(self._tok.batch_decode(out, skip_special_tokens=True)[0])
+        sents = _sentences(text)  # sentence-level: NLLB drops content on long inputs
+        inputs = self._tok(sents, return_tensors="pt", padding=True, truncation=True, max_length=200).to(self.dev)
+        with torch.no_grad():
+            out = self._m.generate(**inputs, forced_bos_token_id=self._tok.convert_tokens_to_ids(NLLB_CODES[tgt]),
+                                   max_new_tokens=200, num_beams=4)
+        return " ".join(self._tok.batch_decode(out, skip_special_tokens=True))
 
 
 class IndicTrans2Translator:  # pragma: no cover - requires model download + IndicTransToolkit

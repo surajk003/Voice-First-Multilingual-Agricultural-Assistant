@@ -78,7 +78,30 @@ class OpenAICompatLLM:  # pragma: no cover - needs a running server (Ollama/vLLM
         return str(r.json()["choices"][0]["message"]["content"])
 
 
+class OllamaLLM:
+    """Local model through Ollama's native chat API (explicit context window, low temperature)."""
+
+    def __init__(self, model: str | None = None) -> None:
+        self.base = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+        self.model = model or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b")
+        self.name = f"ollama:{self.model}"
+
+    def chat(self, system: str, user: str, max_tokens: int = 300) -> str:
+        body = {"model": self.model, "stream": False, "options": {"temperature": 0.1, "num_ctx": 4096, "num_predict": max_tokens},
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        r = httpx.post(f"{self.base}/api/chat", json=body, timeout=180)
+        r.raise_for_status()
+        return str(r.json()["message"]["content"]).strip()
+
+    def generate(self, system: str, user: str, evidence: list[Evidence], language: str) -> str:
+        out = self.chat(system.format(language=language), f"EVIDENCE:\n{format_evidence(evidence)}\n\nQUESTION: {user}")
+        out = re.sub(r"[*#`]+", "", out)  # spoken style: no markdown
+        return " ".join(split_sentences(out)[:3])
+
+
 def make_llm(kind: str) -> Any:
+    if kind == "ollama" or kind.startswith("ollama:"):
+        return OllamaLLM(kind.split(":", 1)[1] if ":" in kind else None)
     if kind == "mock":
         return MockLLM()
     if kind == "anthropic":

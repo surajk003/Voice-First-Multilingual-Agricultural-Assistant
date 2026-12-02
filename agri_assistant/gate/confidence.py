@@ -52,6 +52,15 @@ class ConfidenceGate:
     def __init__(self, s: Settings):
         self.s = s
 
+    @staticmethod
+    def signals(u: Understanding, evidence: list[Evidence]) -> dict[str, float]:
+        """Numeric signals the thresholds act on (logged and used by the tuning script)."""
+        if not evidence:
+            return {}
+        same = evidence[0].chunk.metadata.get("language") == u.language
+        return {"top_rerank": evidence[0].rerank_score, "same_lang": float(same),
+                "coverage": coverage(u.normalized_query, evidence) if same else -1.0}
+
     def pre(self, *, asr_conf: float, transcript: str, u: Understanding, evidence: list[Evidence],
             tool: ToolResult | None, farmer_state: str | None) -> Decision:
         s = self.s
@@ -72,7 +81,10 @@ class ConfidenceGate:
             return Decision(Action.REFUSE, "NO_EVIDENCE")
         if evidence[0].rerank_score < s.rerank_min:
             return Decision(Action.REFUSE, "LOW_RETRIEVAL_SCORE")
-        if coverage(u.normalized_query, evidence) < s.coverage_min:
+        # Lexical coverage is only meaningful when query and evidence share a language (cross-lingual retrieval
+        # relies on the multilingual reranker score instead).
+        same_lang = evidence[0].chunk.metadata.get("language") == u.language
+        if same_lang and coverage(u.normalized_query, evidence) < s.coverage_min:
             return Decision(Action.REFUSE, "LOW_COVERAGE")
         if u.is_dosage:
             # Strict: dosage only from content explicitly approved (not 'sample', not 'pending').

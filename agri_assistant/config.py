@@ -39,4 +39,15 @@ class Settings:
     max_reply_seconds: float = 30.0
     top_k: int = 5
 
+    def __post_init__(self) -> None:
+        """Thresholds tuned on the tuning split are stored in data/thresholds.json (see evaluation/tune.py)."""
+        import json
+        from pathlib import Path
+
+        f = Path(__file__).resolve().parents[1] / "data" / "thresholds.json"
+        if f.exists() and not os.environ.get("IGNORE_THRESHOLDS_FILE"):
+            for k, v in json.loads(f.read_text(encoding="utf-8")).items():
+                if k in ("asr_min_conf", "rerank_min", "coverage_min", "faithfulness_min"):
+                    setattr(self, k, float(v))
+
     KISAN_CALL_CENTRE = "1800-180-1551"

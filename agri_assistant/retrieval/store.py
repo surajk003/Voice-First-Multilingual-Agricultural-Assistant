@@ -18,6 +18,7 @@ class InMemoryStore:
         self.embedder_name = embedder_name  # embedding version: refuse to mix vectors from different models
         self._chunks: list[Chunk] = []
         self._vecs: list[list[float]] = []
+        self._mat: Any = None
 
     def add(self, chunks: list[Chunk], vectors: list[list[float]], embedder_name: str) -> None:
         if embedder_name != self.embedder_name:
@@ -29,11 +30,20 @@ class InMemoryStore:
         return list(self._chunks)
 
     def search(self, qvec: list[float], k: int, flt: Filter | None = None) -> list[tuple[Chunk, float]]:
-        scored = []
-        for c, v in zip(self._chunks, self._vecs, strict=True):
-            if flt and not flt(c):
-                continue
-            scored.append((c, sum(a * b for a, b in zip(qvec, v, strict=True))))
+        try:
+            import numpy as np
+        except ImportError:
+            np = None  # type: ignore[assignment]
+        idx = [i for i, c in enumerate(self._chunks) if not flt or flt(c)]
+        if not idx:
+            return []
+        if np is not None:
+            if self._mat is None or self._mat.shape[0] != len(self._vecs):
+                self._mat = np.asarray(self._vecs, dtype="float32")
+            sims = self._mat[idx] @ np.asarray(qvec, dtype="float32")
+            top = np.argsort(-sims)[:k]
+            return [(self._chunks[idx[int(j)]], float(sims[int(j)])) for j in top]
+        scored = [(self._chunks[i], sum(a * b for a, b in zip(qvec, self._vecs[i], strict=True))) for i in idx]
         scored.sort(key=lambda x: -x[1])
         return scored[:k]
 
