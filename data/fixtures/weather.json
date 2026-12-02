@@ -1,0 +1,5 @@
+{"_note": "MOCK DEMO DATA. NOT a real forecast.",
+ "rows": [
+  {"location": "Pune", "tmax": 30, "tmin": 20, "rain_mm": 0},
+  {"location": "Nagpur", "tmax": 34, "tmin": 22, "rain_mm": 0}
+ ]}

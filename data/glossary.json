@@ -1,0 +1,203 @@
+{
+ "_note": "Domain glossary used for entity extraction and translation term-protection. Review with native speakers before pilot.",
+ "terms": [
+  {
+   "type": "crop",
+   "en": "cotton",
+   "hi": "कपास",
+   "mr": "कापूस",
+   "aliases": {
+    "mr": [
+     "कापसा",
+     "कापशी"
+    ],
+    "hi": [
+     "कपास"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "wheat",
+   "hi": "गेहूं",
+   "mr": "गहू",
+   "aliases": {
+    "hi": [
+     "गेहूँ",
+     "गेंहू"
+    ],
+    "mr": [
+     "गव्हा"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "rice",
+   "hi": "धान",
+   "mr": "भात",
+   "aliases": {
+    "hi": [
+     "चावल"
+    ],
+    "mr": [
+     "तांदूळ"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "soybean",
+   "hi": "सोयाबीन",
+   "mr": "सोयाबीन",
+   "aliases": {
+    "mr": [
+     "सोयाबीन"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "onion",
+   "hi": "प्याज",
+   "mr": "कांदा",
+   "aliases": {
+    "hi": [
+     "प्याज़"
+    ],
+    "mr": [
+     "कांद्या",
+     "कांदे"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "tomato",
+   "hi": "टमाटर",
+   "mr": "टोमॅटो",
+   "aliases": {
+    "hi": [
+     "टमाटर"
+    ],
+    "mr": [
+     "टोमॅटो",
+     "टमाटा"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "maize",
+   "hi": "मक्का",
+   "mr": "मका"
+  },
+  {
+   "type": "crop",
+   "en": "gram",
+   "hi": "चना",
+   "mr": "हरभरा",
+   "aliases": {
+    "mr": [
+     "हरभऱ्या"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "sugarcane",
+   "hi": "गन्ना",
+   "mr": "ऊस",
+   "aliases": {
+    "mr": [
+     "उसा",
+     "उसाच"
+    ]
+   }
+  },
+  {
+   "type": "crop",
+   "en": "potato",
+   "hi": "आलू",
+   "mr": "बटाटा"
+  },
+  {
+   "type": "pest",
+   "en": "pink bollworm",
+   "hi": "गुलाबी सुंडी",
+   "mr": "गुलाबी बोंडअळी"
+  },
+  {
+   "type": "symptom",
+   "en": "yellowing",
+   "hi": "पीला पड़ना",
+   "mr": "पिवळी पडणे"
+  },
+  {
+   "type": "scheme",
+   "en": "PM-KISAN",
+   "hi": "पीएम किसान",
+   "mr": "पीएम किसान"
+  },
+  {
+   "type": "scheme",
+   "en": "PMFBY",
+   "hi": "प्रधानमंत्री फसल बीमा योजना",
+   "mr": "प्रधानमंत्री पीक विमा योजना"
+  },
+  {
+   "type": "place",
+   "en": "Pune",
+   "hi": "पुणे",
+   "mr": "पुणे"
+  },
+  {
+   "type": "place",
+   "en": "Nagpur",
+   "hi": "नागपूर",
+   "mr": "नागपूर"
+  },
+  {
+   "type": "place",
+   "en": "Nashik",
+   "hi": "नाशिक",
+   "mr": "नाशिक"
+  },
+  {
+   "type": "place",
+   "en": "Lasalgaon",
+   "hi": "लासलगाव",
+   "mr": "लासलगाव"
+  },
+  {
+   "type": "state",
+   "en": "Maharashtra",
+   "hi": "महाराष्ट्र",
+   "mr": "महाराष्ट्र"
+  },
+  {
+   "type": "state",
+   "en": "Madhya Pradesh",
+   "hi": "मध्य प्रदेश",
+   "mr": "मध्य प्रदेश"
+  },
+  {
+   "type": "state",
+   "en": "Punjab",
+   "hi": "पंजाब",
+   "mr": "पंजाब"
+  },
+  {
+   "type": "org",
+   "en": "KVK",
+   "hi": "केवीके",
+   "mr": "केव्हीके"
+  },
+  {
+   "type": "org",
+   "en": "Kisan Call Centre",
+   "hi": "किसान कॉल सेंटर",
+   "mr": "किसान कॉल सेंटर"
+  }
+ ]
+}

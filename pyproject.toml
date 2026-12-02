@@ -1,0 +1,28 @@
+[project]
+name = "agri-assistant"
+version = "0.1.0"
+description = "Voice-first multilingual agricultural assistant (IA project)"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn", "httpx", "pydantic>=2", "sqlalchemy>=2", "jiwer", "sacrebleu", "python-multipart"]
+
+[project.optional-dependencies]
+models = ["faster-whisper", "sentence-transformers", "transformers", "torch", "qdrant-client", "PyMuPDF", "librosa", "edge-tts"]
+admin = ["streamlit"]
+dev = ["pytest", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+include = ["agri_assistant*"]
+
+[tool.ruff]
+line-length = 110
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

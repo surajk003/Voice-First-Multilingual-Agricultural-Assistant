@@ -1,0 +1,6 @@
+{"_note": "MOCK DEMO DATA. Round fake numbers for offline demos. NOT real mandi prices.",
+ "rows": [
+  {"commodity": "Wheat", "market": "Pune", "state": "Maharashtra", "min": 1000, "max": 3000, "modal": 2000},
+  {"commodity": "Onion", "market": "Lasalgaon", "state": "Maharashtra", "min": 500, "max": 2500, "modal": 1500},
+  {"commodity": "Cotton", "market": "Nagpur", "state": "Maharashtra", "min": 5000, "max": 7000, "modal": 6000}
+ ]}
