@@ -81,3 +81,18 @@ def test_cache_ttl_and_rate_limit():
     assert rl.allow() and rl.allow() and not rl.allow()
     now[0] += 61
     assert rl.allow()
+
+
+def test_latin_glossary_terms_need_word_boundaries():
+    # regression: 'rice' used to match inside 'price' and turn "What is the price?" into a rice question
+    assert "crop" not in U.understand("What is the price?").entities
+    assert U.understand("rice price in Pune").entities["crop"] == "rice"
+
+
+def test_grounding_score_flags_ungrounded_claims():
+    from agri_assistant.gate.confidence import grounding_score
+    from agri_assistant.types import Chunk, Evidence
+
+    ev = [Evidence(Chunk("1", "Check the field for standing water.", {}), 1.0, 1.0)]
+    assert grounding_score("Check the field for standing water.", ev) == 1.0
+    assert grounding_score("Spray 50 ml of chlorpyrifos per litre every day.", ev) == 0.0

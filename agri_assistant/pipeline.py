@@ -49,6 +49,7 @@ class PipelineResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     cost_usd: float = 0.0
     interaction_id: int | None = None
+    raw_answer: str = ""  # LLM output before translation / source line / safety note (used for faithfulness eval)
 
 
 class Pipeline:
@@ -120,7 +121,7 @@ class Pipeline:
         decision: Decision
         evidence: list[Evidence] = []
         tool: ToolResult | None = None
-        answer = ""
+        answer, raw = "", ""
         citations: list[str] = []
 
         blocked = check_input(text)
@@ -141,7 +142,7 @@ class Pipeline:
             if tool is not None:
                 answer, citations = self._tool_answer(tool, u, reply_lang)
             else:
-                answer, citations, decision = self._kb_answer(u, evidence, reply_lang, decision)
+                answer, citations, decision, raw = self._kb_answer(u, evidence, reply_lang, decision)
                 cost = self._cost(u.normalized_query, answer)
             tick = lap("generate", tick)
         if decision.action != Action.ANSWER:
@@ -160,7 +161,7 @@ class Pipeline:
             asr_conf=asr_conf, latency_ms=timings["total"], cost_usd=cost,
             review_status="needs_review" if decision.action != Action.ANSWER and decision.reason != "OUT_OF_SCOPE" else "",
         )
-        return PipelineResult(decision, u, asr, answer, reply_lang, citations, evidence, tool, audio_path, secs, timings, cost, iid)
+        return PipelineResult(decision, u, asr, answer, reply_lang, citations, evidence, tool, audio_path, secs, timings, cost, iid, raw)
 
     # ----- internals -----
     def _retrieve(self, u: Understanding, state: str | None) -> list[Evidence]:
@@ -169,20 +170,20 @@ class Pipeline:
             q, lang = self.translator.translate(q, u.language, "en"), "en"
         return self.retriever.retrieve(q, self.s.top_k, state=state, crop=u.entities.get("crop"), language=lang)
 
-    def _kb_answer(self, u: Understanding, evidence: list[Evidence], reply_lang: str, decision: Decision) -> tuple[str, list[str], Decision]:
+    def _kb_answer(self, u: Understanding, evidence: list[Evidence], reply_lang: str, decision: Decision) -> tuple[str, list[str], Decision, str]:
         top = evidence[:3]
         gen_lang = top[0].chunk.metadata["language"]
         raw = self.llm.generate(GROUNDED_SYSTEM, u.normalized_query, top, gen_lang)
         post = self.gate.post(raw, top)
         if post.action != Action.ANSWER:
-            return "", [], post
+            return "", [], post, raw
         body = raw if gen_lang == reply_lang else self.translator.translate(raw, gen_lang, reply_lang)
         src = top[0].chunk.metadata["source"]
         source_line = i18n.msg("source", reply_lang, s=src)
         sents = split_sentences(body)
         if needs_safety_note(u, raw):
             source_line = f"{source_line} {i18n.msg('safety_note', reply_lang)}"
-        return fit_to_duration(sents, source_line, self.s.max_reply_seconds), [src], decision
+        return fit_to_duration(sents, source_line, self.s.max_reply_seconds), [src], decision, raw
 
     def _tool_answer(self, tool: ToolResult, u: Understanding, lang: str) -> tuple[str, list[str]]:
         # Numbers come from structured data via a fixed template; an LLM never rewrites prices/weather.

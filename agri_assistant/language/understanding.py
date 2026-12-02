@@ -23,7 +23,7 @@ _RULES: list[tuple[Intent, tuple[str, ...], tuple[str, ...]]] = [
     (Intent.MARKET_PRICE, ("price", "mandi", "bhav", "भाव", "दाम", "कीमत", "मंडी", "किंमत", "बाजार", "रेट", "market"), ("rate", "दर")),
     (Intent.WEATHER, ("weather", "rain", "forecast", "temperature", "मौसम", "बारिश", "बरसात", "पाऊस", "हवामान", "तापमान"), ()),
     (Intent.SCHEME, ("scheme", "yojana", "subsid", "pm-kisan", "pmkisan", "pmfby", "योजना", "पीएम", "विमा", "बीमा", "सब्सिडी", "अनुदान", "किस्त", "हप्ता", "पात्रता", "installment", "eligib"), ()),
-    (Intent.PEST_DISEASE, ("pest", "disease", "insect", "bollworm", "aphid", "spray", "pesticide", "कीट", "कीड", "रोग", "बीमारी", "सुंडी", "अळी", "इल्ली", "दवा", "फवारणी", "औषध", "medicine"), ()),
+    (Intent.PEST_DISEASE, ("pest", "disease", "insect", "bollworm", "aphid", "spray", "pesticide", "कीट", "कीड", "रोग", "बीमारी", "सुंडी", "अळी", "बोंडअळ", "इल्ली", "दवा", "फवारणी", "औषध", "medicine"), ()),
     (Intent.CROP_ADVICE, ("sowing", "fertili", "irrigat", "yellow", "leaf", "leaves", "बुवाई", "बोआई", "बुआई", "खाद", "खत", "सिंचाई", "पाणी", "पानी", "पीला", "पीले", "पीली", "पिवळ", "पत्ती", "पत्ते", "पाने", "पान", "पेरणी", "फसल", "पीक", "growth", "crop", "plant"), ()),
 ]
 
