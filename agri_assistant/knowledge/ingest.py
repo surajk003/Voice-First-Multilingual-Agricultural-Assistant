@@ -103,6 +103,40 @@ def near_duplicate(a: str, b: str, threshold: float = 0.9) -> bool:
     return len(sa & sb) / max(1, len(sa | sb)) >= threshold
 
 
+class _DupIndex:
+    """Min-hash style candidate index so near-duplicate checks stay fast on thousands of chunks."""
+
+    K = 8
+
+    def __init__(self) -> None:
+        self.sh: list[set[str]] = []
+        self.chunks: list[Chunk] = []
+        self.buckets: dict[tuple[str, str], list[int]] = {}
+
+    def _keys(self, lang: str, sh: set[str]) -> list[tuple[str, str]]:
+        return [(lang, h) for h in sorted(sh)[: self.K]]
+
+    def find(self, c: Chunk, threshold: float = 0.9) -> Chunk | None:
+        sh = _shingles(c.text)
+        lang = c.metadata["language"]
+        seen: set[int] = set()
+        for k in self._keys(lang, sh):
+            for i in self.buckets.get(k, []):
+                if i in seen:
+                    continue
+                seen.add(i)
+                if len(sh & self.sh[i]) / max(1, len(sh | self.sh[i])) >= threshold:
+                    return self.chunks[i]
+        return None
+
+    def add(self, c: Chunk) -> None:
+        sh = _shingles(c.text)
+        self.sh.append(sh)
+        self.chunks.append(c)
+        for k in self._keys(c.metadata["language"], sh):
+            self.buckets.setdefault(k, []).append(len(self.chunks) - 1)
+
+
 @dataclass
 class IngestReport:
     chunks: list[Chunk] = field(default_factory=list)
@@ -132,7 +166,9 @@ def ingest_dir(directory: Path | str, existing: list[Chunk] | None = None) -> In
     """Ingest .md/.txt/.pdf files. Exact (hash) and near duplicates are skipped; a higher version supersedes."""
     rep = IngestReport()
     seen_hash = {c.metadata.get("hash", "") for c in (existing or [])}
-    pool: list[Chunk] = list(existing or [])
+    index = _DupIndex()
+    for c in existing or []:
+        index.add(c)
     for path in sorted(Path(directory).iterdir()):
         if path.suffix not in (".md", ".txt", ".pdf") or path.name.lower() == "readme.md":
             continue
@@ -144,10 +180,7 @@ def ingest_dir(directory: Path | str, existing: list[Chunk] | None = None) -> In
             if h in seen_hash:
                 rep.skipped_duplicates.append(c.id)
                 continue
-            dup = next(
-                (p for p in pool if p.metadata["language"] == c.metadata["language"] and near_duplicate(p.text, c.text)),
-                None,
-            )
+            dup = index.find(c)
             if dup is not None:
                 if int(c.metadata["version"]) > int(dup.metadata["version"]):
                     dup.metadata["approval_status"] = "superseded"  # old version no longer retrievable
@@ -155,6 +188,6 @@ def ingest_dir(directory: Path | str, existing: list[Chunk] | None = None) -> In
                     rep.skipped_duplicates.append(c.id)
                     continue
             seen_hash.add(h)
-            pool.append(c)
+            index.add(c)
             rep.chunks.append(c)
     return rep

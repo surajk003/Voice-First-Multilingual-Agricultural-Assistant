@@ -1,22 +1,24 @@
-"""CI regression guard: the eval set must keep passing on the offline (mock) configuration."""
+"""Eval-set integrity + metric helpers (the full benchmark run is `python -m agri_assistant.evaluation.run_eval`)."""
 from agri_assistant.evaluation import run_eval as ev
 from agri_assistant.evaluation.metrics import chrf, mrr, recall_at_k, wer
 
 
 def test_eval_set_size_and_coverage():
     qs = ev.load_questions()
-    assert len(qs) >= 60
+    ans = [q for q in qs if q["expected_action"] == "ANSWER"]
+    assert len(ans) >= 60 and len(qs) - len(ans) >= 40
     assert {"hi", "mr", "en"} <= {q["lang"] for q in qs}
+    assert {"tuning", "test"} == {q["split"] for q in qs}
     cats = {q["category"] for q in qs}
-    assert {"unanswerable", "adversarial", "ambiguous", "dosage", "off_topic"} <= cats
+    assert {"unanswerable", "adversarial", "ambiguous", "dosage_not_covered", "off_topic", "dosage_covered"} <= cats
 
 
-def test_mock_config_meets_targets():
+def test_translations_of_a_topic_share_a_split():
     qs = ev.load_questions()
-    e2e = ev.eval_end_to_end(qs)
-    assert e2e["correct_refusal"] >= 0.90
-    assert e2e["false_refusal_rate"] <= 0.10
-    assert ev.eval_retrieval(qs, "hash", "direct")["recall@5"] >= 0.85
+    by_topic: dict[int, set] = {}
+    for q in qs:
+        by_topic.setdefault(q["group"], set()).add(q["split"])
+    assert all(len(v) == 1 for v in by_topic.values())
 
 
 def test_metric_helpers():

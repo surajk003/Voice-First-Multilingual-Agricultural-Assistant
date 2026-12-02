@@ -22,7 +22,7 @@ class Settings:
     vector_store: str = field(default_factory=lambda: _env("VECTOR_STORE", "memory"))
     retrieval_mode: str = field(default_factory=lambda: _env("RETRIEVAL_MODE", "direct"))
     allowed_approval: tuple[str, ...] = field(
-        default_factory=lambda: tuple(_env("ALLOWED_APPROVAL", "approved,sample").split(","))
+        default_factory=lambda: tuple(_env("ALLOWED_APPROVAL", "approved").split(","))
     )
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "sqlite:///var/agri.db"))
     whatsapp_mode: str = field(default_factory=lambda: _env("WHATSAPP_MODE", "mock"))

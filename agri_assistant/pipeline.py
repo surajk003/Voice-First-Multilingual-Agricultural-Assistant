@@ -6,8 +6,10 @@ translate -> safety note -> length fit -> TTS -> log.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
+import pickle
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -31,7 +33,7 @@ from agri_assistant.speech.tts import fit_to_duration, make_tts
 from agri_assistant.tools.live import make_price_tool, make_weather_tool
 from agri_assistant.translation.glossary import Glossary
 from agri_assistant.translation.translators import make_translator
-from agri_assistant.types import Action, Decision, Evidence, Intent, ToolResult, Transcript, Understanding
+from agri_assistant.types import Action, Chunk, Decision, Evidence, Intent, ToolResult, Transcript, Understanding
 
 ROOT = Path(__file__).resolve().parents[1]
 log = logging.getLogger("agri.pipeline")
@@ -70,22 +72,41 @@ class Pipeline:
         self.store = store or Store(settings.database_url)
         self.audio_dir = Path(os.environ.get("AUDIO_DIR", tempfile.gettempdir())) / "agri_audio"
         self.audio_dir.mkdir(parents=True, exist_ok=True)
-        self.kb_dirs = kb_dirs or [ROOT / "data" / "sample", ROOT / "data" / "kb"]
+        self.kb_dirs = kb_dirs or [ROOT / "data" / "kb"]
         self.reload_kb()
 
     # ----- knowledge -----
-    def reload_kb(self) -> None:
-        chunks: list = []
+    def _load_chunks(self) -> list[Chunk]:
+        """Ingest kb_dirs, with an on-disk cache (chunks + vectors) keyed by embedder and file signature."""
+        sig = hashlib.sha1("|".join(
+            f"{f}:{f.stat().st_size}:{int(f.stat().st_mtime)}" for d in self.kb_dirs if d.exists() for f in sorted(d.iterdir())
+        ).encode()).hexdigest()[:16]
+        cache = ROOT / "data" / "index" / f"{self.embedder.name}_{sig}.pkl"
+        if cache.exists():
+            chunks, vecs = pickle.loads(cache.read_bytes())
+            self._cached_vecs = vecs
+            return chunks  # type: ignore[no-any-return]
+        chunks = []
         for d in self.kb_dirs:
             if d.exists():
                 chunks += ingest_dir(d, existing=chunks).chunks
+        self._cached_vecs = None
+        self._cache_path = cache
+        return chunks
+
+    def reload_kb(self) -> None:
+        chunks = self._load_chunks()
+        if chunks and self._cached_vecs is None:
+            self._cached_vecs = self.embedder.embed([f"{c.metadata.get('heading', '')} {c.text}" for c in chunks])
+            self._cache_path.parent.mkdir(parents=True, exist_ok=True)
+            self._cache_path.write_bytes(pickle.dumps((chunks, self._cached_vecs)))
         self.vstore: Any = InMemoryStore(self.embedder.name)
         if self.s.vector_store == "qdrant":  # pragma: no cover - needs a Qdrant server
             from agri_assistant.retrieval.store import QdrantStore
 
             self.vstore = QdrantStore(os.environ.get("QDRANT_URL", "http://localhost:6333"), self.embedder.name, self.embedder.dim)
         if chunks:
-            self.vstore.add(chunks, self.embedder.embed([f"{c.metadata.get('heading', '')} {c.text}" for c in chunks]), self.embedder.name)
+            self.vstore.add(chunks, self._cached_vecs, self.embedder.name)
         self.retriever = HybridRetriever(self.vstore, self.embedder, make_reranker(self.s.reranker), self.glossary,
                                          self.s.allowed_approval, self.llm)
 

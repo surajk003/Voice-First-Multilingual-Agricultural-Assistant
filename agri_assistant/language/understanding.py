@@ -22,12 +22,12 @@ _MR_MARKERS = {"आहे", "आहेत", "काय", "माझ्या", "
 _RULES: list[tuple[Intent, tuple[str, ...], tuple[str, ...]]] = [
     (Intent.MARKET_PRICE, ("price", "mandi", "bhav", "भाव", "दाम", "कीमत", "मंडी", "किंमत", "बाजार", "रेट", "market"), ("rate", "दर")),
     (Intent.WEATHER, ("weather", "rain", "forecast", "temperature", "मौसम", "बारिश", "बरसात", "पाऊस", "हवामान", "तापमान"), ()),
-    (Intent.SCHEME, ("scheme", "yojana", "subsid", "pm-kisan", "pmkisan", "pmfby", "योजना", "पीएम", "विमा", "बीमा", "सब्सिडी", "अनुदान", "किस्त", "हप्ता", "पात्रता", "installment", "eligib"), ()),
-    (Intent.PEST_DISEASE, ("pest", "disease", "insect", "bollworm", "aphid", "spray", "pesticide", "कीट", "कीड", "रोग", "बीमारी", "सुंडी", "अळी", "बोंडअळ", "इल्ली", "दवा", "फवारणी", "औषध", "medicine"), ()),
+    (Intent.SCHEME, ("scheme", "yojana", "subsid", "pm-kisan", "pmkisan", "pmfby", "योजना", "पीएम", "विमा", "बीमा", "सब्सिडी", "अनुदान", "किस्त", "हप्त", "family", "farmer's", "पात्रता", "installment", "eligib"), ()),
+    (Intent.PEST_DISEASE, ("pest", "disease", "insect", "bollworm", "aphid", "spray", "pesticide", "कीट", "कीड", "रोग", "बीमारी", "सुंडी", "अळी", "बोंडअळ", "किड", "खोडकिड", "बेधक", "छेदक", "रतुआ", "तांबेरा", "लक्षण", "borer", "armyworm", "rust", "blast", "blight", "virus", "nematode", "thrips", "whitefl", "enemies", "symptom", "npv", "helicoverpa", "हेलिको", "सैनिक", "लष्करी", "पोखर", "वायरस", "विषाणू", "इल्ली", "दवा", "फवारणी", "औषध", "medicine"), ()),
     (Intent.CROP_ADVICE, ("sowing", "fertili", "irrigat", "yellow", "leaf", "leaves", "बुवाई", "बोआई", "बुआई", "खाद", "खत", "सिंचाई", "पाणी", "पानी", "पीला", "पीले", "पीली", "पिवळ", "पत्ती", "पत्ते", "पाने", "पान", "पेरणी", "फसल", "पीक", "growth", "crop", "plant"), ()),
 ]
 
-_DOSAGE_PREFIX = ("dose", "dosage", "how much", "per acre", "per litre", "per liter", "मात्रा", "कितना", "कितनी", "प्रति एकड़", "प्रति लिटर", "किती", "प्रमाण", "मिली", "एकरी", "ग्राम", "ml ", " ml", "लीटर", "लिटर")
+_DOSAGE_PREFIX = ("dose", "dosage", "how much", "per acre", "per litre", "per liter", "मात्रा", "कितना", "कितनी", "प्रति एकड़", "प्रति लिटर", "किती", "प्रमाण", "मिली", "एकरी", "ग्राम", "ml ", " ml", "हेक्टर", "hectare", "एकरी", "प्रति एकड़", "लीटर", "लिटर")
 
 _INTENT_EXAMPLES = {
     Intent.CROP_ADVICE: ["crop sowing fertilizer irrigation advice", "फसल बुवाई खाद सिंचाई सलाह", "पीक पेरणी खत पाणी सल्ला"],
@@ -60,7 +60,7 @@ def detect_language(text: str, asr_lang: str | None = None) -> str:
 def is_dosage_question(text: str) -> bool:
     low = text.lower()
     return any(k in low for k in _DOSAGE_PREFIX) and bool(
-        re.search(r"spray|pestic|insectic|fungic|chemical|medicine|कीटनाशक|दवा|औषध|फवारणी|दवाई|spray", low)
+        re.search(r"spray|pestic|insectic|fungic|chemical|medicine|npv|neem|azadirachtin|कीटनाशक|कीटकनाशक|दवा|औषध|फवारणी|दवाई|छिड़कें", low)
     )
 
 

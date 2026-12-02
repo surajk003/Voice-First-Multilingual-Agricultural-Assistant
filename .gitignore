@@ -8,3 +8,10 @@ __pycache__/
 *.egg-info/
 var/
 eval/reports/
+data/raw/
+data/kb/
+data/kb_cache/
+data/index/
+eval/audio/*.wav
+eval/audio_real/
+models/

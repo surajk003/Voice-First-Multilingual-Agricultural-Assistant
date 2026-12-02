@@ -9,6 +9,7 @@ from agri_assistant.channel.whatsapp import MockClient
 from agri_assistant.config import Settings
 from agri_assistant.pipeline import Pipeline
 from agri_assistant.speech.audio import ffmpeg_exe, wav_duration
+from tests.conftest import SAMPLE
 from tests.helpers import make_wav, sign, wa_payload
 
 SECRET = "test-secret"
@@ -18,8 +19,9 @@ HEADERS = {"X-Admin-Token": "admin-token"}
 
 @pytest.fixture
 def env(tmp_path):
-    s = Settings(database_url="sqlite:///:memory:", whatsapp_app_secret=SECRET, whatsapp_verify_token="vt", phone_hash_salt="salt")
-    pipe = Pipeline(s)
+    s = Settings(database_url="sqlite:///:memory:", whatsapp_app_secret=SECRET, whatsapp_verify_token="vt", phone_hash_salt="salt",
+                 allowed_approval=("approved", "sample"))
+    pipe = Pipeline(s, kb_dirs=SAMPLE)
     client = MockClient()
     app = create_app(s, pipe, client)
     return TestClient(app), client, pipe

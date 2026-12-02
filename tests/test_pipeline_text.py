@@ -1,6 +1,7 @@
 from agri_assistant.config import Settings
 from agri_assistant.pipeline import Pipeline
 from agri_assistant.types import Action
+from tests.conftest import SAMPLE
 
 
 def test_marathi_cotton_yellowing_answers_in_marathi_and_names_source(pipe):
@@ -76,6 +77,6 @@ def test_audit_log_written(pipe):
 
 
 def test_translate_first_mode_config_switch():
-    p = Pipeline(Settings(database_url="sqlite:///:memory:", retrieval_mode="translate_first"))
+    p = Pipeline(Settings(database_url="sqlite:///:memory:", retrieval_mode="translate_first", allowed_approval=("approved", "sample")), kb_dirs=SAMPLE)
     r = p.handle_text("My cotton leaves are turning yellow.", synthesize=False)
     assert r.decision.action == Action.ANSWER
