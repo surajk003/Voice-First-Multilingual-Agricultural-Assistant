@@ -46,8 +46,9 @@ class QdrantStore:  # pragma: no cover - requires Qdrant server
         self.embedder_name = embedder_name
         self.collection = f"{collection}__{embedder_name}"  # one collection per embedding version
         self.client: Any = QdrantClient(url=url)
-        if not self.client.collection_exists(self.collection):
-            self.client.create_collection(self.collection, vectors_config=VectorParams(size=dim, distance=Distance.COSINE))
+        if self.client.collection_exists(self.collection):  # rebuilt from approved files on every (re)load
+            self.client.delete_collection(self.collection)
+        self.client.create_collection(self.collection, vectors_config=VectorParams(size=dim, distance=Distance.COSINE))
         self._by_id: dict[int, Chunk] = {}
 
     def add(self, chunks: list[Chunk], vectors: list[list[float]], embedder_name: str) -> None:

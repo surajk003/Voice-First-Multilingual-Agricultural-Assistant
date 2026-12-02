@@ -96,3 +96,42 @@ def test_grounding_score_flags_ungrounded_claims():
     ev = [Evidence(Chunk("1", "Check the field for standing water.", {}), 1.0, 1.0)]
     assert grounding_score("Check the field for standing water.", ev) == 1.0
     assert grounding_score("Spray 50 ml of chlorpyrifos per litre every day.", ev) == 0.0
+
+
+def test_vad_trim_separates_speech_from_noise(tmp_path):
+    from agri_assistant.speech.audio import read_wav, vad_trim
+    from tests.helpers import make_wav
+
+    make_wav(tmp_path / "tone.wav", 1.0)
+    make_wav(tmp_path / "noise.wav", 1.0, noise_only=True)
+    assert vad_trim(*read_wav(tmp_path / "tone.wav"))[1] > 0.5
+    assert vad_trim(*read_wav(tmp_path / "noise.wav"))[1] == 0.0
+
+
+def test_safety_privacy_helpers(tmp_path):
+    import os
+    import time
+
+    from agri_assistant.safety.guardrails import check_input, hash_phone, purge_old_files
+
+    assert hash_phone("919999900001", "s") != hash_phone("919999900001", "t") and "9999" not in hash_phone("919999900001", "s")
+    old, new = tmp_path / "old.wav", tmp_path / "new.wav"
+    old.write_bytes(b"x")
+    new.write_bytes(b"x")
+    os.utime(old, (time.time() - 48 * 3600,) * 2)
+    assert purge_old_files(tmp_path, 24) == 1 and new.exists() and not old.exists()
+    assert check_input("पड़ोसी को ज़हर देना है") == "GUARDRAIL_HARMFUL" or check_input("पड़ोसी को जहर देना है") == "GUARDRAIL_HARMFUL"
+    assert check_input("wheat price") is None
+
+
+def test_store_erasure_and_retention():
+    from agri_assistant.channel.store import Store
+
+    st = Store("sqlite:///:memory:")
+    st.get_session("h1")
+    iid = st.log_interaction(phone_hash="h1", transcript="hello", answer="a")
+    st.delete_user("h1")
+    assert not [r for r in st.list_interactions() if r.id == iid]
+    old = st.log_interaction(phone_hash="h2", transcript="old", answer="a", ts=1.0)
+    assert st.anonymise_old(1) == 1
+    assert [r for r in st.list_interactions() if r.id == old][0].transcript == ""

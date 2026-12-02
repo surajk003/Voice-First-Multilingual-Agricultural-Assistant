@@ -100,7 +100,7 @@ def test_low_asr_confidence_asks_to_repeat(env, tmp_path):
     tc, client, pipe = env
     consent(tc, client)
     wav = tmp_path / "n.wav"
-    make_wav(wav, 2.0, noise_only=True)
+    make_wav(wav, 2.0)
     client.media["m-noisy"] = wav.read_bytes()
     client.sidecars["m-noisy"] = {"text": "कपास", "language": "hi", "confidence": 0.2}
     post(tc, wa_payload("v2", PHONE, media_id="m-noisy"))
@@ -167,3 +167,15 @@ def test_metrics_endpoint(env):
     tc, *_ = env
     tc.post("/api/ask", json={"text": "Wheat price in Pune"})
     assert "agri_interactions_total 1" in tc.get("/metrics").text
+
+
+@pytest.mark.skipif(not ffmpeg_exe(), reason="ffmpeg not available")
+def test_silence_or_noise_only_never_reaches_asr(env, tmp_path):
+    tc, client, pipe = env
+    consent(tc, client)
+    wav = tmp_path / "s.wav"
+    make_wav(wav, 2.0, noise_only=True)
+    client.media["m-silent"] = wav.read_bytes()
+    client.sidecars["m-silent"] = {"text": "should not be used", "language": "hi", "confidence": 0.99}
+    post(tc, wa_payload("v3", PHONE, media_id="m-silent"))
+    assert pipe.store.list_interactions(limit=1)[0].reason == "EMPTY_TRANSCRIPT"

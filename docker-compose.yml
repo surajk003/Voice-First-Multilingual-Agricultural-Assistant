@@ -1,0 +1,43 @@
+# docker compose up --build
+# Defaults run in mock/offline mode. Copy .env.example to .env and set providers/keys to use real components.
+services:
+  api:
+    build: .
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://agri:agri@postgres:5432/agri
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+    ports: ["8000:8000"]
+    depends_on: [postgres, redis, qdrant]
+  worker:
+    build: .
+    command: celery -A agri_assistant.worker worker -B -l info
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://agri:agri@postgres:5432/agri
+      CELERY_BROKER_URL: redis://redis:6379/0
+    depends_on: [redis, postgres]
+  redis:
+    image: redis:7-alpine
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: agri, POSTGRES_PASSWORD: agri, POSTGRES_DB: agri}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+    volumes: [qdrant:/qdrant/storage]
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: {MINIO_ROOT_USER: minioadmin, MINIO_ROOT_PASSWORD: minioadmin}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [minio:/data]
+  admin-ui:
+    build: {context: ., dockerfile: admin/Dockerfile}
+    environment: {API_URL: "http://api:8000"}
+    ports: ["8501:8501"]
+    depends_on: [api]
+volumes: {pgdata: {}, qdrant: {}, minio: {}}

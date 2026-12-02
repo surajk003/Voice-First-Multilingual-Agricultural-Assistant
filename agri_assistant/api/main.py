@@ -181,6 +181,13 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
     def summary(_: str = Depends(role_for("metrics"))) -> dict[str, Any]:
         return admin.usage_summary(store)
 
+    @app.get("/admin/eval-results")
+    def eval_results(_: str = Depends(role_for("metrics"))) -> dict[str, Any]:
+        f = admin.ROOT / "eval" / "results.json"
+        if not f.exists():
+            raise HTTPException(404, "no eval results yet: python -m agri_assistant.evaluation.run_eval")
+        return json.loads(f.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
+
     @app.delete("/admin/users/{phone_hash}")
     def delete_user(phone_hash: str, _: str = Depends(role_for("users:delete"))) -> dict[str, str]:
         store.delete_user(phone_hash)
@@ -194,4 +201,7 @@ def create_app(settings: Settings | None = None, pipeline: Pipeline | None = Non
 
 
 def app_factory() -> FastAPI:  # for `uvicorn agri_assistant.api.main:app_factory --factory`
+    from agri_assistant.logging_conf import setup_logging
+
+    setup_logging()
     return create_app()

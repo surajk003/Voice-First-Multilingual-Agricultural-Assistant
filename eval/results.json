@@ -118,8 +118,8 @@
   },
   "faithfulness": 1.0,
   "n_faithfulness": 25,
-  "latency_ms_p50": 100.24449999036733,
-  "latency_ms_p95": 194.57110000075772,
+  "latency_ms_p50": 87.51800000027288,
+  "latency_ms_p95": 175.5373000050895,
   "failures": []
  },
  "faithfulness_control": {

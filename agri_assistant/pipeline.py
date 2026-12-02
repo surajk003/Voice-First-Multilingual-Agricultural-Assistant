@@ -6,6 +6,7 @@ translate -> safety note -> length fit -> TTS -> log.
 """
 from __future__ import annotations
 
+import logging
 import os
 import tempfile
 import time
@@ -25,6 +26,7 @@ from agri_assistant.retrieval.hybrid import HybridRetriever, make_reranker
 from agri_assistant.retrieval.store import InMemoryStore
 from agri_assistant.safety.guardrails import check_input
 from agri_assistant.speech.asr import make_asr
+from agri_assistant.speech.audio import read_wav, vad_trim
 from agri_assistant.speech.tts import fit_to_duration, make_tts
 from agri_assistant.tools.live import make_price_tool, make_weather_tool
 from agri_assistant.translation.glossary import Glossary
@@ -32,6 +34,7 @@ from agri_assistant.translation.translators import make_translator
 from agri_assistant.types import Action, Decision, Evidence, Intent, ToolResult, Transcript, Understanding
 
 ROOT = Path(__file__).resolve().parents[1]
+log = logging.getLogger("agri.pipeline")
 
 
 @dataclass
@@ -76,11 +79,24 @@ class Pipeline:
         for d in self.kb_dirs:
             if d.exists():
                 chunks += ingest_dir(d, existing=chunks).chunks
-        self.vstore = InMemoryStore(self.embedder.name)
+        self.vstore: Any = InMemoryStore(self.embedder.name)
+        if self.s.vector_store == "qdrant":  # pragma: no cover - needs a Qdrant server
+            from agri_assistant.retrieval.store import QdrantStore
+
+            self.vstore = QdrantStore(os.environ.get("QDRANT_URL", "http://localhost:6333"), self.embedder.name, self.embedder.dim)
         if chunks:
             self.vstore.add(chunks, self.embedder.embed([f"{c.metadata.get('heading', '')} {c.text}" for c in chunks]), self.embedder.name)
         self.retriever = HybridRetriever(self.vstore, self.embedder, make_reranker(self.s.reranker), self.glossary,
                                          self.s.allowed_approval, self.llm)
+
+    def _vad_gate(self, wav_path: str) -> Transcript | None:
+        """Voice-activity gate: audio with (almost) no speech never reaches ASR; the farmer is asked to repeat."""
+        try:
+            samples, rate = read_wav(wav_path)
+        except (ValueError, OSError, EOFError):
+            return None  # not 16-bit mono WAV: let the ASR provider deal with it
+        _, ratio = vad_trim(samples, rate)
+        return Transcript("", "hi", 0.0) if ratio < 0.05 else None
 
     def reload_glossary(self) -> None:
         self.glossary = Glossary.load()
@@ -92,7 +108,7 @@ class Pipeline:
     def handle_audio(self, wav_path: str, *, session_lang: str = "hi", farmer_state: str | None = None,
                      phone_hash: str = "anon", channel: str = "whatsapp") -> PipelineResult:
         t0 = time.perf_counter()
-        tr = self.asr.transcribe(wav_path, None)
+        tr = self._vad_gate(wav_path) or self.asr.transcribe(wav_path, None)
         res = self.handle_text(tr.text, asr=tr, session_lang=session_lang, farmer_state=farmer_state,
                                phone_hash=phone_hash, channel=channel, _t0=t0)
         return res
@@ -161,6 +177,10 @@ class Pipeline:
             asr_conf=asr_conf, latency_ms=timings["total"], cost_usd=cost,
             review_status="needs_review" if decision.action != Action.ANSWER and decision.reason != "OUT_OF_SCOPE" else "",
         )
+        log.info("interaction", extra={"extra_fields": {
+            "interaction_id": iid, "channel": channel, "intent": u.intent.value, "action": decision.action.value,
+            "reason": decision.reason, "lang": reply_lang, "asr_conf": round(asr_conf, 3), "latency_ms": round(timings["total"]),
+            "sources": citations}})  # no transcript/PII in logs
         return PipelineResult(decision, u, asr, answer, reply_lang, citations, evidence, tool, audio_path, secs, timings, cost, iid, raw)
 
     # ----- internals -----

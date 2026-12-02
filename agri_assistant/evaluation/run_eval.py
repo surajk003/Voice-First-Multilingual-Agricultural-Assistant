@@ -22,7 +22,7 @@ from agri_assistant.config import Settings
 from agri_assistant.evaluation.metrics import chrf, mrr, percentile, recall_at_k, wer
 from agri_assistant.gate.confidence import grounding_score
 from agri_assistant.pipeline import Pipeline
-from agri_assistant.types import Action, Evidence
+from agri_assistant.types import Evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "eval"
@@ -278,5 +278,3 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-
-__all__ = ["Action"]
