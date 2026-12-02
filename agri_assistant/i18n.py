@@ -60,6 +60,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "hi": "यह डेमो डेटा है, असली नहीं।",
         "mr": "हा डेमो डेटा आहे, खरा नाही.",
     },
+    "consent_ok": {
+        "en": "Thank you. Now send your farming question as a voice note or text.",
+        "hi": "धन्यवाद। अब अपना खेती का सवाल वॉइस नोट या टेक्स्ट में भेजें।",
+        "mr": "धन्यवाद. आता तुमचा शेतीचा प्रश्न व्हॉइस नोट किंवा मजकुरात पाठवा.",
+    },
     "consent_declined": {
         "en": "Okay. I will not process your messages. Send YES any time to start.",
         "hi": "ठीक है। मैं आपके संदेश प्रोसेस नहीं करूंगा। शुरू करने के लिए कभी भी हां लिखें।",

@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy import Boolean, Float, Integer, String, Text, create_engine, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 class Base(DeclarativeBase):
@@ -58,7 +59,12 @@ class Store:
     def __init__(self, url: str):
         if url.startswith("sqlite:///") and url != "sqlite:///:memory:":
             Path(url.replace("sqlite:///", "")).parent.mkdir(parents=True, exist_ok=True)
-        self.engine = create_engine(url)
+        kw: dict[str, Any] = {}
+        if url.startswith("sqlite"):
+            kw["connect_args"] = {"check_same_thread": False}  # FastAPI runs handlers in a thread pool
+            if ":memory:" in url:
+                kw["poolclass"] = StaticPool  # one shared in-memory DB across connections
+        self.engine = create_engine(url, **kw)
         Base.metadata.create_all(self.engine)
         self._sm = sessionmaker(self.engine, expire_on_commit=False)
 
@@ -127,6 +133,11 @@ class Store:
             row = s.scalars(select(Interaction).where(Interaction.reply_message_id == reply_message_id)).first()
         if row:
             self.set_feedback(row.id, value)
+
+    def update_reply_id(self, interaction_id: int, reply_message_id: str) -> None:
+        with self._s() as s:
+            s.execute(update(Interaction).where(Interaction.id == interaction_id).values(reply_message_id=reply_message_id))
+            s.commit()
 
     def set_review(self, interaction_id: int, corrected: str | None, status: str = "reviewed") -> None:
         with self._s() as s:

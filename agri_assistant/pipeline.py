@@ -81,6 +81,12 @@ class Pipeline:
         self.retriever = HybridRetriever(self.vstore, self.embedder, make_reranker(self.s.reranker), self.glossary,
                                          self.s.allowed_approval, self.llm)
 
+    def reload_glossary(self) -> None:
+        self.glossary = Glossary.load()
+        self.understander = QueryUnderstander(self.glossary, self.embedder)
+        self.translator = make_translator(self.s.translator, self.glossary)
+        self.reload_kb()
+
     # ----- entry points -----
     def handle_audio(self, wav_path: str, *, session_lang: str = "hi", farmer_state: str | None = None,
                      phone_hash: str = "anon", channel: str = "whatsapp") -> PipelineResult:
