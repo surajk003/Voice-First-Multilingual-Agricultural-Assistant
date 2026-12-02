@@ -15,3 +15,6 @@ data/index/
 eval/audio/*.wav
 eval/audio_real/
 models/
+eval/audio_synth/
+eval/audio_real/
+eval/audio/

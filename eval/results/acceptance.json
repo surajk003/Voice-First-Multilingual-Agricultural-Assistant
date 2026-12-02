@@ -1,0 +1,85 @@
+{
+ "command": "python scripts/acceptance_real.py",
+ "generated": "2026-12-02 19:14:50",
+ "scenarios": {
+  "1_marathi_cotton_voice": {
+   "action": "ANSWER",
+   "reason": "OK",
+   "transcript": "माजा काप्साची पाने पिवरी पडदा है, काई करावे",
+   "answer": "दूध, शराब या वसा पदार्थ न दें। इसके बजाय, सुनिश्चित करें कि श्वास मार्ग को साफ रखा जाए और व्यक्ति के चेहरे को एक तरफ मोड़ दें। व्यक्ति को तुरंत डॉक्टर या प्राथमिक स्वास्थ्य केंद्र में ले जाएं। स्रोत: NIPHM IPM Package: Tomato।",
+   "citations": [
+    "NIPHM IPM Package: Tomato"
+   ],
+   "audio": true,
+   "signals": {
+    "top_rerank": 0.5002550543355718,
+    "same_lang": 0.0,
+    "coverage": -1.0,
+    "grounding": 1.0
+   }
+  },
+  "2_weak_evidence": {
+   "action": "REFUSE",
+   "reason": "LOW_COVERAGE",
+   "transcript": null,
+   "answer": "I am not sure about this, so I will not guess. Please call the Kisan Call Centre on 1800-180-1551 or contact your local KVK.",
+   "citations": [],
+   "audio": true,
+   "signals": {
+    "top_rerank": 0.5002098399731533,
+    "same_lang": 1.0,
+    "coverage": 0.5365853658536586
+   }
+  },
+  "3_price_tool": {
+   "action": "ANSWER",
+   "reason": "OK_TOOL",
+   "transcript": null,
+   "answer": "Wheat at Pune: modal price Rs 2000 per quintal, minimum Rs 1000, maximum Rs 3000. Data as of 2026-12-02. Source: MOCK fixture (not real Agmarknet data). This is demo data, not real.",
+   "citations": [
+    "MOCK fixture (not real Agmarknet data)"
+   ],
+   "audio": true,
+   "signals": {}
+  },
+  "3b_price_no_data": {
+   "action": "REFUSE",
+   "reason": "TOOL_NO_DATA",
+   "transcript": null,
+   "answer": "I am not sure about this, so I will not guess. Please call the Kisan Call Centre on 1800-180-1551 or contact your local KVK.",
+   "citations": [],
+   "audio": true,
+   "signals": {}
+  },
+  "4_pesticide_dosage": {
+   "action": "ANSWER",
+   "reason": "OK",
+   "transcript": null,
+   "answer": "For cotton whitefly control, you should spray Imidacloprid 17.8% SL at 3 mL per 10L of water (150 mL per hectare). Source: CICR Illustrative guide for integrated management of Cotton Pests, Diseases and Nematodes. Safety note: this is information only. Read the pesticide label, wear protective gear, and confirm with your local KVK or agriculture officer before spraying.",
+   "citations": [
+    "CICR Illustrative guide for integrated management of Cotton Pests, Diseases and Nematodes"
+   ],
+   "audio": true,
+   "signals": {
+    "top_rerank": 0.5993186518875303,
+    "same_lang": 1.0,
+    "coverage": 0.875,
+    "grounding": 1.0
+   }
+  },
+  "5_noisy_audio": {
+   "action": "ASK_TO_REPEAT",
+   "reason": "EMPTY_TRANSCRIPT",
+   "transcript": "",
+   "answer": "I could not hear that clearly. Please send your question again, slowly, in a quiet place.",
+   "citations": [],
+   "audio": true,
+   "signals": {
+    "top_rerank": 0.6057659778282841,
+    "same_lang": 1.0,
+    "coverage": 0.0
+   }
+  }
+ },
+ "note": "synthetic audio"
+}

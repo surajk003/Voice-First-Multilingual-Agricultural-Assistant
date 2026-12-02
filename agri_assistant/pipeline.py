@@ -33,7 +33,16 @@ from agri_assistant.speech.tts import fit_to_duration, make_tts
 from agri_assistant.tools.live import make_price_tool, make_weather_tool
 from agri_assistant.translation.glossary import Glossary
 from agri_assistant.translation.translators import make_translator
-from agri_assistant.types import Action, Chunk, Decision, Evidence, Intent, ToolResult, Transcript, Understanding
+from agri_assistant.types import (
+    Action,
+    Chunk,
+    Decision,
+    Evidence,
+    Intent,
+    ToolResult,
+    Transcript,
+    Understanding,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 log = logging.getLogger("agri.pipeline")

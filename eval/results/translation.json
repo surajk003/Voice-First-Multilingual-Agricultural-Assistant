@@ -1,0 +1,159 @@
+{
+ "command": "python -m agri_assistant.evaluation.bench_translation",
+ "generated": "2026-12-02 19:01:09",
+ "n_pairs": 40,
+ "chrf": {
+  "nllb-200-distilled-600M|hi->en": 63.661135798488914,
+  "nllb-200-distilled-600M|mr->en": 59.952212908646395,
+  "nllb-200-distilled-600M|en->hi": 59.991266321772926,
+  "nllb-200-distilled-600M|en->mr": 49.879571401411354,
+  "nllb-200-distilled-600M+glossary|hi->en": 64.74373143705138,
+  "nllb-200-distilled-600M+glossary|mr->en": 59.72082687137992,
+  "nllb-200-distilled-600M+glossary|en->hi": 62.20480047938833,
+  "nllb-200-distilled-600M+glossary|en->mr": 50.80144451410368
+ },
+ "samples": {
+  "nllb-200-distilled-600M|hi->en": [
+   {
+    "src": "पीएम किसान योजना किसान परिवारों को हर साल छह हजार रुपये देती है।",
+    "ref": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "hyp": "PM Kisan Yojana gives Rs 6,000 annually to farmer families."
+   },
+   {
+    "src": "यह पैसा हर चार महीने में तीन बराबर किस्तों में दिया जाता है।",
+    "ref": "The money is paid in three equal installments every four months.",
+    "hyp": "This money is given in three equal instalments every four months."
+   },
+   {
+    "src": "जमीन वाले किसान परिवार इस योजना के लिए पात्र हैं।",
+    "ref": "Landholding farmer families are eligible for the scheme.",
+    "hyp": "Farmer families with land are eligible for this scheme."
+   }
+  ],
+  "nllb-200-distilled-600M|mr->en": [
+   {
+    "src": "पीएम किसान योजना शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते.",
+    "ref": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "hyp": "PM Kisan Yojana provides Rs 6,000 per year to farmer families."
+   },
+   {
+    "src": "हे पैसे दर चार महिन्यांनी तीन समान हप्त्यांमध्ये दिले जातात.",
+    "ref": "The money is paid in three equal installments every four months.",
+    "hyp": "This money is paid in three equal instalments every four months."
+   },
+   {
+    "src": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत.",
+    "ref": "Landholding farmer families are eligible for the scheme.",
+    "hyp": "The farmer families who own the land are eligible for this scheme."
+   }
+  ],
+  "nllb-200-distilled-600M|en->hi": [
+   {
+    "src": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "ref": "पीएम किसान योजना किसान परिवारों को हर साल छह हजार रुपये देती है।",
+    "hyp": "पीएम-किसान किसान परिवारों को प्रतिवर्ष छह हजार रुपये देता है।"
+   },
+   {
+    "src": "The money is paid in three equal installments every four months.",
+    "ref": "यह पैसा हर चार महीने में तीन बराबर किस्तों में दिया जाता है।",
+    "hyp": "पैसा हर चार महीने में तीन समान किस्तों में भुगतान किया जाता है।"
+   },
+   {
+    "src": "Landholding farmer families are eligible for the scheme.",
+    "ref": "जमीन वाले किसान परिवार इस योजना के लिए पात्र हैं।",
+    "hyp": "भूमिधारी किसान परिवार इस योजना के लिए पात्र हैं।"
+   }
+  ],
+  "nllb-200-distilled-600M|en->mr": [
+   {
+    "src": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "ref": "पीएम किसान योजना शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते.",
+    "hyp": "पंतप्रधान-किसान शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते."
+   },
+   {
+    "src": "The money is paid in three equal installments every four months.",
+    "ref": "हे पैसे दर चार महिन्यांनी तीन समान हप्त्यांमध्ये दिले जातात.",
+    "hyp": "दर चार महिन्यांनी तीन समान किमतींमध्ये पैसे दिले जातात."
+   },
+   {
+    "src": "Landholding farmer families are eligible for the scheme.",
+    "ref": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत.",
+    "hyp": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत."
+   }
+  ],
+  "nllb-200-distilled-600M+glossary|hi->en": [
+   {
+    "src": "पीएम किसान योजना किसान परिवारों को हर साल छह हजार रुपये देती है।",
+    "ref": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "hyp": "The PM-KISAN scheme gives Rs 6,000 per year to farming families."
+   },
+   {
+    "src": "यह पैसा हर चार महीने में तीन बराबर किस्तों में दिया जाता है।",
+    "ref": "The money is paid in three equal installments every four months.",
+    "hyp": "This money is given in three equal instalments every four months."
+   },
+   {
+    "src": "जमीन वाले किसान परिवार इस योजना के लिए पात्र हैं।",
+    "ref": "Landholding farmer families are eligible for the scheme.",
+    "hyp": "Farmer families with land are eligible for this scheme."
+   }
+  ],
+  "nllb-200-distilled-600M+glossary|mr->en": [
+   {
+    "src": "पीएम किसान योजना शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते.",
+    "ref": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "hyp": "The PM-KISAN scheme provides Rs 6,000 per year to farming families."
+   },
+   {
+    "src": "हे पैसे दर चार महिन्यांनी तीन समान हप्त्यांमध्ये दिले जातात.",
+    "ref": "The money is paid in three equal installments every four months.",
+    "hyp": "This money is paid in three equal instalments every four months."
+   },
+   {
+    "src": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत.",
+    "ref": "Landholding farmer families are eligible for the scheme.",
+    "hyp": "The farmer families who own the land are eligible for this scheme."
+   }
+  ],
+  "nllb-200-distilled-600M+glossary|en->hi": [
+   {
+    "src": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "ref": "पीएम किसान योजना किसान परिवारों को हर साल छह हजार रुपये देती है।",
+    "hyp": "पीएम किसान किसान परिवारों को प्रतिवर्ष छह हजार रुपये देता है।"
+   },
+   {
+    "src": "The money is paid in three equal installments every four months.",
+    "ref": "यह पैसा हर चार महीने में तीन बराबर किस्तों में दिया जाता है।",
+    "hyp": "पैसा हर चार महीने में तीन समान किस्तों में भुगतान किया जाता है।"
+   },
+   {
+    "src": "Landholding farmer families are eligible for the scheme.",
+    "ref": "जमीन वाले किसान परिवार इस योजना के लिए पात्र हैं।",
+    "hyp": "भूमिधारी किसान परिवार इस योजना के लिए पात्र हैं।"
+   }
+  ],
+  "nllb-200-distilled-600M+glossary|en->mr": [
+   {
+    "src": "PM-KISAN gives six thousand rupees per year to farmer families.",
+    "ref": "पीएम किसान योजना शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते.",
+    "hyp": "पीएम किसान शेतकरी कुटुंबांना दरवर्षी सहा हजार रुपये देते."
+   },
+   {
+    "src": "The money is paid in three equal installments every four months.",
+    "ref": "हे पैसे दर चार महिन्यांनी तीन समान हप्त्यांमध्ये दिले जातात.",
+    "hyp": "दर चार महिन्यांनी तीन समान किमतींमध्ये पैसे दिले जातात."
+   },
+   {
+    "src": "Landholding farmer families are eligible for the scheme.",
+    "ref": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत.",
+    "hyp": "जमीनधारक शेतकरी कुटुंबे या योजनेसाठी पात्र आहेत."
+   }
+  ]
+ },
+ "not_run": [
+  {
+   "model": "indictrans2 (en-indic / indic-en)",
+   "reason": "gated HF repo: GatedRepoError 401 without accepted licence and HF token; IndicTransToolkit also required"
+  }
+ ]
+}

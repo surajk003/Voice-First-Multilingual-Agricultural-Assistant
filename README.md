@@ -7,9 +7,11 @@ A voice-first assistant for Indian farmers: speak a question in **Hindi or Marat
 Based on *Voice-First Multilingual Agricultural Assistant: Problem Statement and Technical Blueprint* (Sagveek
 Technologies Pvt. Ltd.). MDM Gen-AI internal assessment project.
 
-> **Status, honestly.** The full pipeline and all 14 modules exist and run end to end **offline with mock components and a
-> placeholder knowledge base**. Real models (Whisper, BGE-M3, IndicTrans2, a hosted LLM…), real documents, WhatsApp credentials
-> and live-data API keys are **not** bundled and **not** exercised here. See [What is mock vs real](#what-is-mock-vs-real).
+> **Status, honestly.** The pipeline and all 14 modules run end to end. The knowledge base is now **real** (24 public
+> ICAR/NIPHM/PM-KISAN/PIB PDFs, 2917 chunks, licences TO VERIFY) and the main models are **real and measured** (bge-m3, bge-reranker-v2-m3,
+> NLLB-600M, faster-whisper, Qwen2.5-7B via Ollama, edge-tts). Held-out results **miss three of four targets** (faithfulness 66.7%,
+> correct refusal 70.8%, voice latency p50 28 s; Recall@5 92.6% met), Marathi ASR is poor, and nothing has had expert or native-speaker
+> review. See [docs/evaluation_report.md](docs/evaluation_report.md) and [What is mock vs real](#what-is-mock-vs-real).
 
 ## Quick start
 
@@ -19,7 +21,7 @@ python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Script
 pip install -e ".[dev]" imageio-ffmpeg                    # imageio-ffmpeg bundles ffmpeg if you don't have it
 python scripts/demo.py                                    # runs the 5 acceptance scenarios
 pytest -q                                                 # 67 tests, incl. voice-note -> OGG/Opus reply
-python -m agri_assistant.evaluation.run_eval              # writes docs/evaluation_report.md
+python -m agri_assistant.evaluation.run_eval --out /tmp/mock_smoke.md   # mock-mode smoke only; real numbers: docs/evaluation_report.md
 
 # 2. API
 uvicorn agri_assistant.api.main:app_factory --factory --reload     # http://localhost:8000/docs
@@ -83,18 +85,24 @@ Install real models: `pip install -e ".[models]"`.
 
 ## What is mock vs real
 
-| Component | In this repo | Real option |
+| Component | State | Detail |
 |---|---|---|
-| Knowledge base | 12 chunks of **placeholder** text, `approval_status: sample` | add real approved docs, see [data register](docs/data_source_register.md) |
-| ASR | JSON-sidecar mock (does not recognise speech) | `whisper:*` implemented, **not run** |
-| Embeddings / reranker | hash char-trigram / lexical containment | BGE-M3, e5, bge-reranker adapters, **not run** |
-| Translation | phrasebook + glossary | NLLB, IndicTrans2 adapters, **not run** |
-| LLM | extractive mock (cannot hallucinate, cannot synthesise) | Anthropic / OpenAI-compatible, **not run** |
-| TTS | tone WAV, length proportional to text | edge-tts adapter, **not run**; Bhashini/Indic-TTS not implemented |
-| Mandi / weather | labelled mock fixtures | data.gov.in and Open-Meteo clients, **not run** |
-| WhatsApp | tested with signed fake webhooks + recording client | `CloudClient` written, **not run** against Meta |
-| Vector DB | in-memory | Qdrant adapter, **not run** |
-| Real and tested | routing, gating, refusal, approval filtering, idempotency, signature check, consent, retention helpers, ffmpeg OGG/Opus, RBAC, upload-approve loop, eval harness |
+| Knowledge base | **real** | 24 PDFs, 16 approved / 7 pending / 1 rejected; no usable Hindi/Marathi docs; sample set excluded from default index |
+| ASR | **real** (weak) | faster-whisper tiny/base/small run; Hindi/Marathi WER high, tiny/base output romanised text; AI4Bharat not tried |
+| Embeddings / reranker | **real** | bge-m3, multilingual-e5-base, bge-reranker-v2-m3 (GPU) |
+| Translation | **real** (NLLB) | IndicTrans2 not run (gated weights) |
+| LLM | **real, local** | Ollama qwen2.5:7b; no Anthropic key available (adapter untested) |
+| TTS | **real** | edge-tts online service; no listening test |
+| Weather | **real** | Open-Meteo live |
+| Mandi prices | mock | no data.gov.in key; fixture labelled MOCK |
+| WhatsApp | mock/tested | signed fake webhooks only; `CloudClient` not run against Meta |
+| Vector DB | numpy in-memory | Qdrant adapter not run (Docker daemon off); docker compose not built |
+| Evaluation | real, small | n=57 held-out items, synthetic audio only |
+
+Real-model setup: `pip install -e ".[models]"`, `python scripts/fetch_data.py && python scripts/build_kb.py`,
+`python scripts/download_models.py bge-m3 reranker nllb whisper-small`, `ollama pull qwen2.5:7b`.
+Reproduce: `python -m agri_assistant.evaluation.bench_retrieval`, `bench_e2e collect --split tuning`, `tune`, `bench_e2e final --split test`,
+`bench_asr`, `bench_translation`, `bench_voice`, `python scripts/acceptance_real.py`, then `python -m agri_assistant.evaluation.report`.
 
 ## Documentation
 

@@ -1,0 +1,313 @@
+{
+ "command": "python -m agri_assistant.evaluation.bench_asr --per-lang 12 --models tiny,base,small",
+ "generated": "2026-12-02 18:52:57",
+ "n_clips": 108,
+ "synthetic": true,
+ "tts": "edge-tts (Microsoft neural voices)",
+ "models": {
+  "faster-whisper-tiny": {
+   "wer": {
+    "en|clean": {
+     "n": 12,
+     "wer": 0.12550875050875052,
+     "mean_conf": 0.6162083604928453
+    },
+    "en|noise_10dB": {
+     "n": 12,
+     "wer": 0.23484940984940983,
+     "mean_conf": 0.5443348769831691
+    },
+    "en|speed_1.25x": {
+     "n": 12,
+     "wer": 0.28919413919413917,
+     "mean_conf": 0.5788966348937604
+    },
+    "hi|clean": {
+     "n": 12,
+     "wer": 1.0428649237472767,
+     "mean_conf": 0.3835905343188059
+    },
+    "hi|noise_10dB": {
+     "n": 12,
+     "wer": 1.048148148148148,
+     "mean_conf": 0.316700013531934
+    },
+    "hi|speed_1.25x": {
+     "n": 12,
+     "wer": 1.0203703703703704,
+     "mean_conf": 0.36816681044687094
+    },
+    "mr|clean": {
+     "n": 12,
+     "wer": 1.0649801587301588,
+     "mean_conf": 0.3366516691280274
+    },
+    "mr|noise_10dB": {
+     "n": 12,
+     "wer": 1.0624007936507938,
+     "mean_conf": 0.3385409318581409
+    },
+    "mr|speed_1.25x": {
+     "n": 12,
+     "wer": 1.2052940115440114,
+     "mean_conf": 0.33900869548285445
+    }
+   },
+   "worst": [
+    {
+     "id": "q012",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q012_s.wav",
+     "ref": "पीएम किसान योजनेत शेतकरी कुटुंबाची व्याख्या काय आहे?",
+     "hyp": "PN kisan llojnetshekari kutumbachi vya kya kya kya kya kya kya kya kya kya kya kya kya",
+     "conf": 0.38792793345735926,
+     "wer": 2.125
+    },
+    {
+     "id": "q003",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q003_s.wav",
+     "ref": "पीएम किसान योजनेत शेतकऱ्यांना दरवर्षी किती पैसे मिळतात?",
+     "hyp": "PN kisan juznet shet kya na dharwar shikiti paise me ta.",
+     "conf": 0.3331468088120504,
+     "wer": 1.375
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "clean",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "PEM 的 Saxon Sibiya Skinty Bhapyan Madhek M笑da",
+     "conf": 0.03141816053403868,
+     "wer": 1.3333333333333333
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006_s.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "PN-Kishanjai Paisai Kiti Hapyan Madhya Madhya Madhya",
+     "conf": 0.23999293484210776,
+     "wer": 1.3333333333333333
+    },
+    {
+     "id": "q036",
+     "lang": "mr",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q036_n.wav",
+     "ref": "टोमॅटोवरील लीफ कर्ल विषाणू रोग काय आहे?",
+     "hyp": "So, I am going to meet Karna Vishanu Rokka.",
+     "conf": 0.34293097425516145,
+     "wer": 1.2857142857142858
+    }
+   ]
+  },
+  "faster-whisper-base": {
+   "wer": {
+    "en|clean": {
+     "n": 12,
+     "wer": 0.1351190476190476,
+     "mean_conf": 0.6906190423371519
+    },
+    "en|noise_10dB": {
+     "n": 12,
+     "wer": 0.16474867724867726,
+     "mean_conf": 0.625738574929258
+    },
+    "en|speed_1.25x": {
+     "n": 12,
+     "wer": 0.14090608465608465,
+     "mean_conf": 0.6800878935452044
+    },
+    "hi|clean": {
+     "n": 12,
+     "wer": 1.0476851851851852,
+     "mean_conf": 0.5767868733753031
+    },
+    "hi|noise_10dB": {
+     "n": 12,
+     "wer": 1.0703703703703704,
+     "mean_conf": 0.49592038260272897
+    },
+    "hi|speed_1.25x": {
+     "n": 12,
+     "wer": 1.0805555555555555,
+     "mean_conf": 0.5307111886103542
+    },
+    "mr|clean": {
+     "n": 12,
+     "wer": 1.0884650072150073,
+     "mean_conf": 0.3967493412993081
+    },
+    "mr|noise_10dB": {
+     "n": 12,
+     "wer": 1.0828463203463203,
+     "mean_conf": 0.39644601601912766
+    },
+    "mr|speed_1.25x": {
+     "n": 12,
+     "wer": 1.1249458874458875,
+     "mean_conf": 0.3997858804721494
+    }
+   },
+   "worst": [
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006_s.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "P.M. Kishan, Pai Se Kiti, Hapkyan Madhya Mehta",
+     "conf": 0.36343131337190665,
+     "wer": 1.5
+    },
+    {
+     "id": "q015",
+     "lang": "mr",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q015_n.wav",
+     "ref": "पीक विमा योजनेत पीक नुकसानीची माहिती देण्यासाठी किती तास मिळतात?",
+     "hyp": "PIK VIMA Yozmet PIK NUKSANI CHI Mahiti Dhe Nya Sathi Ki Ki Tas META",
+     "conf": 0.3872819943437176,
+     "wer": 1.4
+    },
+    {
+     "id": "q027",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q027_s.wav",
+     "ref": "माझ्या कापसाची पाने कडांपासून पिवळी होऊन खाली वळत आहेत, कारण काय?",
+     "hyp": "Maa ja kaapsa chi paane kadan paasun pivri hoon khali worda hai, Karan ka hai.",
+     "conf": 0.457299505196338,
+     "wer": 1.3636363636363635
+    },
+    {
+     "id": "q005",
+     "lang": "hi",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q005_n.wav",
+     "ref": "पीएम किसान का पैसा कितनी किस्तों में मिलता है?",
+     "hyp": "PM QSAAN's PERSA is very similar to PM QSAAN's PERSA.",
+     "conf": 0.21463806862496992,
+     "wer": 1.3333333333333333
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "clean",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "PM kisanze payse kiti haptyad madhe madhe madhe",
+     "conf": 0.3959461495146621,
+     "wer": 1.3333333333333333
+    }
+   ]
+  },
+  "faster-whisper-small": {
+   "wer": {
+    "en|clean": {
+     "n": 12,
+     "wer": 0.09682539682539681,
+     "mean_conf": 0.6580492510417094
+    },
+    "en|noise_10dB": {
+     "n": 12,
+     "wer": 0.10529100529100528,
+     "mean_conf": 0.6521674456867766
+    },
+    "en|speed_1.25x": {
+     "n": 12,
+     "wer": 0.09417989417989418,
+     "mean_conf": 0.6831429877850906
+    },
+    "hi|clean": {
+     "n": 12,
+     "wer": 0.4017277112865348,
+     "mean_conf": 0.7368679106002497
+    },
+    "hi|noise_10dB": {
+     "n": 12,
+     "wer": 0.4359646889058653,
+     "mean_conf": 0.7264540868606177
+    },
+    "hi|speed_1.25x": {
+     "n": 12,
+     "wer": 0.3957958435899613,
+     "mean_conf": 0.7255231132703881
+    },
+    "mr|clean": {
+     "n": 12,
+     "wer": 0.8197059884559885,
+     "mean_conf": 0.6244230382293076
+    },
+    "mr|noise_10dB": {
+     "n": 12,
+     "wer": 0.9197691197691199,
+     "mean_conf": 0.6133417160895777
+    },
+    "mr|speed_1.25x": {
+     "n": 12,
+     "wer": 0.84484126984127,
+     "mean_conf": 0.5873529733422774
+    }
+   },
+   "worst": [
+    {
+     "id": "q036",
+     "lang": "mr",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q036_n.wav",
+     "ref": "टोमॅटोवरील लीफ कर्ल विषाणू रोग काय आहे?",
+     "hyp": "तो मैं तो वरीं लीप करलग विशानो रोग काया है",
+     "conf": 0.6397496863424209,
+     "wer": 1.2857142857142858
+    },
+    {
+     "id": "q033",
+     "lang": "mr",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q033_n.wav",
+     "ref": "भातावरील प्रमुख रोग कोणते?",
+     "hyp": "भाता वरील प्रमु खरोग कुरते",
+     "conf": 0.6003509618567417,
+     "wer": 1.25
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "clean",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "पीम किसान से पाइसे किती हब्द्यान मदे मेदा",
+     "conf": 0.6016403008394019,
+     "wer": 1.1666666666666667
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "noise_10dB",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006_n.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "त्यें किसान से पाइसे किती हब्यान मदे मेता",
+     "conf": 0.580478239784836,
+     "wer": 1.1666666666666667
+    },
+    {
+     "id": "q006",
+     "lang": "mr",
+     "cond": "speed_1.25x",
+     "path": "G:\\Suraj\\Voice-First Multilingual Agricultural Assistant\\eval\\audio_synth\\q006_s.wav",
+     "ref": "पीएम किसानचे पैसे किती हप्त्यांमध्ये मिळतात?",
+     "hyp": "प्यम किसान से पाइसे किती हब्यान मदे मेता",
+     "conf": 0.557780866600973,
+     "wer": 1.1666666666666667
+    }
+   ]
+  }
+ },
+ "real_recordings": "NOT RUN: eval/audio_real/ is empty (no consented real recordings available)"
+}

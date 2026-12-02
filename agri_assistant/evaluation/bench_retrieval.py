@@ -13,7 +13,14 @@ import sys
 import time
 from typing import Any
 
-from agri_assistant.evaluation.common import KB_CATEGORIES, free_gpu, is_hit, load_questions, make_pipeline, save
+from agri_assistant.evaluation.common import (
+    KB_CATEGORIES,
+    free_gpu,
+    is_hit,
+    load_questions,
+    make_pipeline,
+    save,
+)
 from agri_assistant.evaluation.metrics import percentile
 
 

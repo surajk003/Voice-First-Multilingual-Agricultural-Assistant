@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -24,17 +25,48 @@ class MockASR:
 
 
 class WhisperASR:  # pragma: no cover - requires model download
-    def __init__(self, size: str = "small", device: str = "cpu"):
+    """faster-whisper. GPU (float16) when CUDA libs load, else CPU int8. Audio is decoded to 16 kHz mono with the bundled
+    ffmpeg and passed as an array (faster-whisper's PyAV decoder is incompatible with some installed PyAV versions)."""
+
+    def __init__(self, size: str = "small", device: str | None = None):
+        import os
+
         from faster_whisper import WhisperModel
 
         self.name = f"faster-whisper-{size}"
-        self._m: Any = WhisperModel(size, device=device, compute_type="int8")
+        try:  # torch ships the cuBLAS DLLs faster-whisper needs on Windows
+            import torch
+
+            lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+            if os.path.isdir(lib) and hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(lib)
+            os.environ["PATH"] = lib + os.pathsep + os.environ.get("PATH", "")
+            gpu = torch.cuda.is_available()
+        except Exception:  # noqa: BLE001
+            gpu = False
+        dev = device or ("cuda" if gpu else "cpu")
+        self._m: Any = WhisperModel(size, device=dev, compute_type="float16" if dev == "cuda" else "int8")
+
+    @staticmethod
+    def _load(wav_path: str) -> Any:
+        import tempfile
+        import wave
+
+        import numpy as np
+
+        from agri_assistant.speech.audio import to_wav16k
+
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "a.wav")
+            to_wav16k(wav_path, out)
+            with wave.open(out) as w:
+                return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 
     def transcribe(self, wav_path: str, language_hint: str | None = None) -> Transcript:
-        segs, info = self._m.transcribe(wav_path, language=language_hint, vad_filter=True, beam_size=5)
+        segs, info = self._m.transcribe(self._load(wav_path), language=language_hint, vad_filter=True, beam_size=5)
         segs = list(segs)
         text = " ".join(s.text.strip() for s in segs)
-        # Confidence = geometric-mean token probability proxy from avg_logprob, penalised by no_speech_prob.
+        # Confidence = exp(mean avg_logprob) penalised by the worst no_speech_prob (a heuristic, calibrated on the tuning set).
         if segs:
             lp = sum(s.avg_logprob for s in segs) / len(segs)
             ns = max(s.no_speech_prob for s in segs)

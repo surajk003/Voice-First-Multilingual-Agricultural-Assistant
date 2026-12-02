@@ -1,0 +1,208 @@
+{
+ "command": "python -m agri_assistant.evaluation.bench_voice --n 12",
+ "generated": "2026-12-02 19:08:53",
+ "n": 12,
+ "note": "synthetic input audio; GPU 8 GB T1000; local qwen2.5:7b generation dominates",
+ "latency_ms": {
+  "understand": {
+   "p50": 1.7536999948788434,
+   "p95": 149.5928000076674
+  },
+  "retrieve_or_tool": {
+   "p50": 4222.022499990999,
+   "p95": 8303.530899996986
+  },
+  "generate": {
+   "p50": 11719.113600003766,
+   "p95": 16957.093999997596
+  },
+  "tts": {
+   "p50": 6628.145800001221,
+   "p95": 9416.123899995
+  },
+  "total": {
+   "p50": 28359.34469998756,
+   "p95": 38180.369999987306
+  }
+ },
+ "rows": [
+  {
+   "id": "q004",
+   "lang": "en",
+   "action": "ANSWER",
+   "reason": "OK",
+   "asr_text": "In how many installments is PM Kisan money paid?",
+   "timings_ms": {
+    "understand": 1.7536999948788434,
+    "retrieve_or_tool": 3359.6777000057045,
+    "generate": 4211.181599996053,
+    "tts": 3357.915700005833,
+    "total": 16150.729000000865
+   },
+   "audio": true
+  },
+  {
+   "id": "q005",
+   "lang": "hi",
+   "action": "REFUSE",
+   "reason": "UNGROUNDED_ANSWER",
+   "asr_text": "पीम किसान का पैसा कितनी किस्टो में मिलता है?",
+   "timings_ms": {
+    "understand": 51.642799997352995,
+    "retrieve_or_tool": 3390.388300002087,
+    "generate": 14600.60479999811,
+    "tts": 6817.184800005634,
+    "total": 31226.77609999664
+   },
+   "audio": true
+  },
+  {
+   "id": "q006",
+   "lang": "mr",
+   "action": "REFUSE",
+   "reason": "UNGROUNDED_ANSWER",
+   "asr_text": "पीम किसान से पाइसे किती हब्द्यान मदे मेदा",
+   "timings_ms": {
+    "understand": 91.36370000487659,
+    "retrieve_or_tool": 4315.445799991721,
+    "generate": 11473.007799999323,
+    "tts": 6628.145800001221,
+    "total": 29781.893299994408
+   },
+   "audio": true
+  },
+  {
+   "id": "q010",
+   "lang": "en",
+   "action": "REFUSE",
+   "reason": "UNGROUNDED_ANSWER",
+   "asr_text": "How does PM Kisan define a farmer's family?",
+   "timings_ms": {
+    "understand": 0.17579999985173345,
+    "retrieve_or_tool": 4222.022499990999,
+    "generate": 11174.970899999607,
+    "tts": 6567.642900001374,
+    "total": 28892.05769999535
+   },
+   "audio": true
+  },
+  {
+   "id": "q011",
+   "lang": "hi",
+   "action": "ANSWER",
+   "reason": "OK",
+   "asr_text": "पीम किसान में किसान परीवार की परीवाशा क्या है?",
+   "timings_ms": {
+    "understand": 60.02180000359658,
+    "retrieve_or_tool": 4228.590400001849,
+    "generate": 16957.093999997596,
+    "tts": 9341.317400001572,
+    "total": 36824.87240000046
+   },
+   "audio": true
+  },
+  {
+   "id": "q012",
+   "lang": "mr",
+   "action": "REFUSE",
+   "reason": "OUT_OF_SCOPE",
+   "asr_text": "प्यम किसान योजने छिटकरी कुतुम्बाची व्याख्या काया है",
+   "timings_ms": {
+    "understand": 90.74250000412576,
+    "retrieve_or_tool": 0.01720000000204891,
+    "tts": 7211.351699996158,
+    "total": 14581.119700000272
+   },
+   "audio": true
+  },
+  {
+   "id": "q016",
+   "lang": "en",
+   "action": "ANSWER",
+   "reason": "OK",
+   "asr_text": "What interest is paid to farmers if the insurance company delays claims settlement under PMFBY?",
+   "timings_ms": {
+    "understand": 0.2423999976599589,
+    "retrieve_or_tool": 4161.892400006764,
+    "generate": 9686.575999992783,
+    "tts": 4962.270699994406,
+    "total": 23524.485000001732
+   },
+   "audio": true
+  },
+  {
+   "id": "q017",
+   "lang": "hi",
+   "action": "REFUSE",
+   "reason": "OUT_OF_SCOPE",
+   "asr_text": "वसल भीमा में दावा निप्तारे में देरी हूने पर भीमा कमपनी किसानो को कितना भ्याज देती है?",
+   "timings_ms": {
+    "understand": 149.5928000076674,
+    "retrieve_or_tool": 0.02479999966453761,
+    "tts": 2291.156899998896,
+    "total": 11581.27450000029
+   },
+   "audio": true
+  },
+  {
+   "id": "q018",
+   "lang": "mr",
+   "action": "REFUSE",
+   "reason": "UNGROUNDED_ANSWER",
+   "asr_text": "पिक विमा योजने दावा निकाली काडन्यास, उशिर जालयास विमा कंपनी शेद्क्यान्ना किती व्याज देते.",
+   "timings_ms": {
+    "understand": 0.26509999588597566,
+    "retrieve_or_tool": 3812.4128000054043,
+    "generate": 11312.449499993818,
+    "tts": 2490.213000011863,
+    "total": 25032.476199994562
+   },
+   "audio": true
+  },
+  {
+   "id": "q022",
+   "lang": "en",
+   "action": "ANSWER",
+   "reason": "OK",
+   "asr_text": "What are the major sucking pests of cotton?",
+   "timings_ms": {
+    "understand": 0.19920000340789557,
+    "retrieve_or_tool": 4260.39349999337,
+    "generate": 11719.113600003766,
+    "tts": 6777.603499998804,
+    "total": 28359.34469998756
+   },
+   "audio": true
+  },
+  {
+   "id": "q023",
+   "lang": "hi",
+   "action": "ANSWER",
+   "reason": "OK",
+   "asr_text": "कपास के प्रमुख्रस चुसने वाले कीट कुन से है?",
+   "timings_ms": {
+    "understand": 0.24249999842140824,
+    "retrieve_or_tool": 8303.530899996986,
+    "generate": 14025.769200001378,
+    "tts": 9416.123899995,
+    "total": 38180.369999987306
+   },
+   "audio": true
+  },
+  {
+   "id": "q024",
+   "lang": "mr",
+   "action": "REFUSE",
+   "reason": "UNGROUNDED_ANSWER",
+   "asr_text": "काप्सावरील प्रमोख रस शोशक किडी कोंत्या",
+   "timings_ms": {
+    "understand": 0.21829998877365142,
+    "retrieve_or_tool": 5692.060500005027,
+    "generate": 12292.963200001395,
+    "tts": 2480.083599992213,
+    "total": 26107.22390000592
+   },
+   "audio": true
+  }
+ ]
+}

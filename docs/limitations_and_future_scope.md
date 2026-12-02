@@ -31,6 +31,16 @@
 * **Celery worker and Postgres/compose stack not run here;** no Alembic migrations; MinIO is provisioned but unused.
 * **No load test** (concurrent voice notes) and no real latency measurement.
 
+## Measured limitations (real-model run, 2026-12-02; details in [evaluation_report.md](evaluation_report.md))
+
+* **Targets missed:** faithfulness 66.7% (LLM judge), correct refusal 70.8%, voice latency p50 28.4 s. Only retrieval Recall@5 (92.6%) met its target.
+* **Marathi/Hindi ASR is the weakest link:** faster-whisper-small WER 0.40 (hi) / 0.82 (mr) even on clean *synthetic* speech; tiny/base emit romanised text. A garbled Marathi voice note produced an irrelevant answer (acceptance scenario 1, open defect).
+* **Gate cannot detect missing facts** in topically related passages; lexical grounding gives false refusals on translated answers.
+* **Cross-lingual coverage check is skipped**, so hi/mr answers rely on rerank score alone.
+* **Guardrail regexes are brittle** (a Marathi inflection slipped through on the test split; fixed with a regression test, but similar gaps likely remain).
+* **No Hindi/Marathi source documents** were usable; hi/mr answers are machine-translated from English passages.
+* **Test set is small and builder-authored;** audio is synthetic; no expert, native-speaker or legal review; mandi prices are mock; IndicTrans2, Qdrant, Anthropic LLM and docker compose were not run.
+
 ## Future scope (from the problem statement)
 
 * Photo-based crop disease detection with a vision-language model
@@ -43,7 +53,7 @@
 
 ## Suggested engineering next steps
 
-1. Ingest 50-100 real approved documents; build `topic` ids; rerun `run_eval` with `--embedders hash,bge-m3,e5`.
+1. Ingest more (50-100) real approved documents incl. Hindi/Marathi; re-run the benchmarks in the README.
 2. Benchmark Whisper sizes and an AI4Bharat model on consented field audio; set `asr_min_conf` from the WER/confidence curve.
 3. Compare NLLB vs IndicTrans2 on `eval/translation_testset.jsonl` plus native-speaker review; decide `RETRIEVAL_MODE`.
 4. Add an LLM-judge faithfulness check; red-team refusals with real farmers' phrasing.

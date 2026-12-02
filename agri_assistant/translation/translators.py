@@ -44,9 +44,8 @@ class NLLBTranslator:  # pragma: no cover - requires model download
     name = "nllb-200-distilled-600M"
 
     def __init__(self) -> None:
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-
         import torch
+        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         self._tok: Any = AutoTokenizer.from_pretrained("facebook/nllb-200-distilled-600M")
